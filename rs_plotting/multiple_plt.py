@@ -38,6 +38,7 @@ def generate_multiple_plots(metric_matrices, fail_percent, failing_type, fail_st
         full_path = os.path.join(path, filename)
         os.makedirs(path, exist_ok=True)
         plt.savefig(full_path, dpi=300, bbox_inches='tight')
+        plt.show()
         plt.close()
 
         # Store matrix for CSV if requested
@@ -50,5 +51,6 @@ def generate_multiple_plots(metric_matrices, fail_percent, failing_type, fail_st
             line_filename = f"rs_{failing_type}_{fail_str}_failure_{metric}_line_plot.png".replace(" ", "_")
             full_line_path = os.path.join(path, line_filename)
             plt.savefig(full_line_path, dpi=300, bbox_inches='tight')
+            plt.show()
             plt.close()
             

@@ -5,21 +5,21 @@ def calculate_avg_path_length_hops(graph, mode, **kwargs):
     @brief Calculates the average shortest path length in hops (unweighted).
 
     This function operates in two modes:
-    - "rs_values": Computes the overall average shortest path length of the entire graph.
+    - "rs_value": Computes the overall average shortest path length of the entire graph.
     - "targeted": Computes per-node average shortest path lengths and ranks nodes based on centrality
                   (lower values indicate higher centrality / vulnerability).
 
     @param graph The igraph.Graph to analyze.
-    @param mode Operation mode: "rs_values" or "targeted".
+    @param mode Operation mode: "rs_value" or "targeted".
     @param kwargs Additional arguments (not used here, kept for interface consistency).
 
     @return
-        - If mode == "rs_values": A float (average path length or 0 if graph is disconnected).
+        - If mode == "rs_value": A float (average path length or 0 if graph is disconnected).
         - If mode == "targeted": Tuple (ranking, failing_nodes=True, failing_edges=False)
           where ranking is a list of node indices sorted by average path length (ascending).
     """
 
-    if mode == "rs_values":
+    if mode == "rs_value":
         return graph.average_path_length() if graph.ecount() > 0 else 0
 
     elif mode == "targeted":

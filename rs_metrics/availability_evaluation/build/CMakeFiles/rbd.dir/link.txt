@@ -1,0 +1,1 @@
+/usr/bin/c++  -pg -Wl,--dependency-file=CMakeFiles/rbd.dir/link.d CMakeFiles/rbd.dir/src/rbd.cpp.o -o rbd  librbd_library.a -lpthread

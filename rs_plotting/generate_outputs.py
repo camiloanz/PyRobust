@@ -18,10 +18,8 @@ def plot_and_save(metric_matrices, metrics, metric_weights, fail_percent, failin
 
     csv_data = {}
 
-    print(multiple_plots)
     if multiple_plots:
         if failing_type == "targeted":
-            print(multiple_plots)
             generate_multiple_targeted_plots(metric_matrices, fail_percent, targeted_mode, targeted_metric, save_as_csv, csv_data)
         else:
             generate_multiple_plots(metric_matrices, fail_percent, failing_type, fail_component_str, csv_data, save_as_csv, line_plot)
@@ -29,7 +27,6 @@ def plot_and_save(metric_matrices, metrics, metric_weights, fail_percent, failin
 
     if reduced_single_plot:
         if failing_type == "targeted":
-            print(reduced_single_plot)
             generate_reduced_targeted_plot(metric_matrices, metrics, metric_weights, targeted_mode, targeted_metric, fail_percent, save_as_csv, csv_data)
         else:
             generate_reduced_plot(metric_matrices, metrics, metric_weights, fail_percent, failing_type, fail_component_str, save_as_csv, csv_data, line_plot)

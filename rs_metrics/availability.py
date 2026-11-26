@@ -44,7 +44,7 @@ def calculate_availability(graph, mode, A_dic, num_nodes, **kwargs):
 
         # Extract availability values from result
         availabilities = np.array([a for _, _, a in results])
-
+        print(availabilities)
         # Normalize by number of nodes
         return np.sum(availabilities) / num_nodes
         

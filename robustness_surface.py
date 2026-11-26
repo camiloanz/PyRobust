@@ -42,7 +42,7 @@ def start_robustness_surface(graph, failing_type, metrics, failing_percentage_ar
         "epidemic": EpidemicFailureRobustness
     }
     if failing_type in fail_type_mapping:
-        fail_type_mapping[failing_type](
+        experiment = fail_type_mapping[failing_type](
             graph=graph, 
             failing_type=failing_type, 
             metrics=metrics, 
@@ -60,6 +60,7 @@ def start_robustness_surface(graph, failing_type, metrics, failing_percentage_ar
             add_line_plot=add_line_plot,
             save_as_csv=save_as_csv
         )
+        return experiment
     else:
         raise ValueError(f"Unknown failing_type: {failing_type}. Supported: {list(fail_type_mapping.keys())}")
     

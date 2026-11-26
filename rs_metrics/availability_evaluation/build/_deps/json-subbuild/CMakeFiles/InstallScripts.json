@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/e21ecaan/WSL/PyRobust/rs_metrics/availability_evaluation/build/_deps/json-subbuild/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
