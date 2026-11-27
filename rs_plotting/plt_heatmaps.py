@@ -2,7 +2,8 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import numpy as np
 
-def plot_heatmaps(matrix, fail_percent, metric, failing_type, fail_str):
+def plot_heatmaps(matrix, fail_percent, metric, failing_type, fail_str,
+                  failure_axis_labels=None):
     """
     @brief Plot a heatmap for visualizing metric degradation under failure scenarios.
 
@@ -29,7 +30,9 @@ def plot_heatmaps(matrix, fail_percent, metric, failing_type, fail_str):
     )
 
     # Create y-axis labels in reverse order (from 0% at bottom to highest on top)
-    y_axis_labels = ['0%'] + [f'{p}%' for p in fail_percent]
+    y_axis_labels = failure_axis_labels or (
+        ['0%'] + [f'{p}%' for p in fail_percent]
+    )
     y_axis_labels = y_axis_labels[::-1]
 
     plt.yticks(

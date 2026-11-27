@@ -6,7 +6,9 @@ from .save_data import save_path
 from .line_plt import generate_additional_line_plot
 
 def generate_reduced_plot(metric_matrices, metrics, metric_weights, fail_percent,
-                          failing_type, fail_str, save_as_csv, csv_data, line_plot):
+                          failing_type, fail_str, save_as_csv, csv_data,
+                          line_plot, failure_axis_labels=None, failure_x=None,
+                          failure_indices=None, failure_tick_labels=None):
     """
     @brief Generates a reduced robustness surface plot by aggregating multiple metrics with weights.
 
@@ -31,13 +33,22 @@ def generate_reduced_plot(metric_matrices, metrics, metric_weights, fail_percent
     for i, (metric, matrix) in enumerate(metric_matrices.items()):
         weighted_results += metric_weights[i] * matrix
 
-    # Prepare the matrix for heatmap visualization
-    transposed_matrix = np.array(weighted_results).transpose()
+    # Prepare the matrix for heatmap visualization using unique real levels.
+    surface_indices = failure_indices or list(range(weighted_results.shape[1]))
+    surface_results = weighted_results[:, surface_indices]
+    transposed_matrix = np.array(surface_results).transpose()
     sorted_matrix = np.array([np.sort(row) for row in transposed_matrix])
     reversed_matrix = sorted_matrix[::-1]
 
     # Use the last metric name (arbitrary) for labeling (you could use a fixed name like "combined")
-    plot_heatmaps(reversed_matrix, fail_percent, metrics, failing_type, fail_str)
+    plot_heatmaps(
+        reversed_matrix,
+        fail_percent,
+        metrics,
+        failing_type,
+        fail_str,
+        failure_axis_labels,
+    )
 
     # Construct filename depending on number of metrics
     if len(metrics) > 3:
@@ -58,7 +69,17 @@ def generate_reduced_plot(metric_matrices, metrics, metric_weights, fail_percent
 
     # Optionally generate and save line plot
     if line_plot:
-        generate_additional_line_plot(metrics, weighted_results, fail_percent, failing_type, fail_str)
+        generate_additional_line_plot(
+            metrics,
+            weighted_results,
+            fail_percent,
+            failing_type,
+            fail_str,
+            failure_axis_labels,
+            failure_x,
+            failure_indices,
+            failure_tick_labels,
+        )
 
         if len(metrics) > 3:
             filename = f"rs_{failing_type}_{fail_str}_failure_for_{len(metrics)}_metrics_line_plot.png"

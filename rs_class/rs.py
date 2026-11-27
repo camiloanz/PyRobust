@@ -1,11 +1,13 @@
 import random
 from graph_utils.convert_to_igraph import convert_to_igraph
+from rs_fail_scenario.failure_counts import generate_failure_percentages
 
 class RobustnessSurface:
     def __init__(self, graph, failing_type, metrics, failing_percentage_array, num_scenarios=None,
                   failing_nodes = False, failing_edges = False, edge_ratio=None, metric_weights=None, 
                   graph_weights="weights", graph_capacity="capacity", A_dic=None, multiple_plots=False, 
-                  reduced_single_plot=False, add_line_plot=False, save_as_csv=False):
+                  reduced_single_plot=False, add_line_plot=False, save_as_csv=False,
+                  number_of_points=10, max_failure_percentage=90):
         """
         Initializes the RobustnessSurface class with the given parameters.
 
@@ -48,9 +50,24 @@ class RobustnessSurface:
         self.metrics = metrics
         self.metric_weights = metric_weights
         self.num_scenarios = num_scenarios
-        self.fail_percent = failing_percentage_array
+        self.fail_percent = (
+            list(failing_percentage_array)
+            if failing_percentage_array is not None
+            else None
+        )
+        self.number_of_points = number_of_points
+        self.max_failure_percentage = max_failure_percentage
         self.multiple_plots = multiple_plots
         self.reduced_single_plot = reduced_single_plot
         self.line_plot = add_line_plot
         self.save_as_csv = save_as_csv
+
+    def set_auto_failure_percentages(self, total_components):
+        """Generate failure levels when no explicit percentage list was given."""
+        if self.fail_percent is None:
+            self.fail_percent = generate_failure_percentages(
+                total_components,
+                self.number_of_points,
+                self.max_failure_percentage,
+            )
     

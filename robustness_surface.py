@@ -3,10 +3,11 @@ from rs_class.rs_targeted import TargetedFailureRobustness
 from rs_class.rs_epidemic import EpidemicFailureRobustness
 
 
-def start_robustness_surface(graph, failing_type, metrics, failing_percentage_array, num_scenarios=None, 
+def start_robustness_surface(graph, failing_type, metrics, failing_percentage_array=None, num_scenarios=None, 
          failing_nodes=False, failing_edges=False, edge_ratio=None, metric_weights=None, 
          graph_weights="distance", graph_capacity="capacity", A_dic=None, multiple_plots=False, 
-         reduced_single_plot=False, add_line_plot=False, save_as_csv=False):
+         reduced_single_plot=False, add_line_plot=False, save_as_csv=False,
+         number_of_points=10, max_failure_percentage=90):
     
     """
     Starts the robustness surface simulation for a given graph and failure model.
@@ -20,6 +21,10 @@ def start_robustness_surface(graph, failing_type, metrics, failing_percentage_ar
     @param failing_type: Either "random", "epidemic", or a tuple ("targeted", metric_name, mode).
     @param metrics: List of metric names or (metric_name, mode) tuples to compute.
     @param failing_percentage_array: List of failure percentages to simulate.
+        If omitted, levels are generated from number_of_points and
+        max_failure_percentage.
+    @param number_of_points: Total number of plotted levels, including 0%.
+    @param max_failure_percentage: Maximum allowed real failure percentage.
     @param num_scenarios: Number of random failure scenarios
     @param failing_nodes: Whether to simulate node failures.
     @param failing_edges: Whether to simulate edge failures.
@@ -58,7 +63,9 @@ def start_robustness_surface(graph, failing_type, metrics, failing_percentage_ar
             multiple_plots=multiple_plots, 
             reduced_single_plot=reduced_single_plot, 
             add_line_plot=add_line_plot,
-            save_as_csv=save_as_csv
+            save_as_csv=save_as_csv,
+            number_of_points=number_of_points,
+            max_failure_percentage=max_failure_percentage,
         )
         return experiment
     else:

@@ -1,4 +1,7 @@
 
+from .failure_counts import cumulative_failure_batch_sizes
+
+
 def generate_random_node_fail_scenarios(node_idx, num_scenarios, fail_percent, R):
     """Generate random nodal failure scenarios for robustness testing."""
     
@@ -6,10 +9,7 @@ def generate_random_node_fail_scenarios(node_idx, num_scenarios, fail_percent, R
     all_nodes = list(node_idx)
     N_vs = len(all_nodes)
     
-    # Calculate the incremental differences (step sizes) from the fail_percent list
-    step_sizes = [fail_percent[0]] + [j - i for i, j in zip(fail_percent[:-1], fail_percent[1:])]
-    # Convert each incremental percentage into the actual number of nodes that fail at each step
-    batch_sizes = [max(1, int(N_vs * (step / 100))) for step in step_sizes]
+    batch_sizes = cumulative_failure_batch_sizes(N_vs, fail_percent)
 
     for i in range(num_scenarios):  # Create # failure scenarios
         failure_scenario = [[]]  

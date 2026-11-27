@@ -15,10 +15,12 @@ class EpidemicFailureRobustness(rs.RobustnessSurface):
     @note This class is used when @c failing_type is set to "epidemic".
     """
 
-    def __init__(self, graph, failing_type, metrics, failing_percentage_array, num_scenarios=None,
+    def __init__(self, graph, failing_type, metrics, failing_percentage_array=None, num_scenarios=None,
                  failing_nodes=False, failing_edges=False, edge_ratio=None, metric_weights=None,
                  graph_weights="distance", graph_capacity="capacity", A_dic=None,
-                 multiple_plots=False, reduced_single_plot=False, add_line_plot=False, save_as_csv=False):
+                 multiple_plots=False, reduced_single_plot=False, add_line_plot=False,
+                 save_as_csv=False, number_of_points=10,
+                 max_failure_percentage=90):
         """
         @brief Constructor for EpidemicFailureRobustness.
 
@@ -44,7 +46,10 @@ class EpidemicFailureRobustness(rs.RobustnessSurface):
         super().__init__(graph, failing_type, metrics, failing_percentage_array, num_scenarios,
                          failing_nodes, failing_edges, edge_ratio, metric_weights,
                          graph_weights, graph_capacity, A_dic, multiple_plots,
-                         reduced_single_plot, add_line_plot, save_as_csv)
+                         reduced_single_plot, add_line_plot, save_as_csv,
+                         number_of_points, max_failure_percentage)
+
+        self.set_auto_failure_percentages(self.igraph_graph.vcount())
 
         # Generate epidemic-style node failure scenarios
         self.fail_scenarios = generate_epidemic_node_fail_scenarios(
@@ -69,4 +74,7 @@ class EpidemicFailureRobustness(rs.RobustnessSurface):
         plot_and_save(self.metric_matrices, self.metrics, self.metric_weights, self.fail_percent,
                       self.failing_type, self.failing_nodes, self.failing_edges,
                       self.multiple_plots, self.line_plot, self.reduced_single_plot,
-                      self.save_as_csv, self.num_scenarios)
+                      self.save_as_csv, self.num_scenarios,
+                      fail_scenarios=self.fail_scenarios,
+                      total_nodes=self.igraph_graph.vcount(),
+                      total_edges=self.igraph_graph.ecount())

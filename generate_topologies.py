@@ -27,6 +27,10 @@ def generate_custom_graph(
     Edge attributes:
         - distance: positive edge weight
         - capacity: edge capacity
+
+    Node positions depend only on ``n_nodes`` and ``seed``. Changing
+    ``density`` therefore changes which edges are drawn, but not where the
+    nodes are placed.
     """
 
     if n_nodes < 1:
@@ -52,10 +56,13 @@ def generate_custom_graph(
     graph = nx.Graph()
     graph.add_nodes_from(range(n_nodes))
 
-    # Start with a random spanning tree. This guarantees connectivity.
+    # Start with a random spanning tree. This guarantees connectivity and also
+    # provides the fixed geometric structure used by the node layout.
+    tree_edges = []
     for node in range(1, n_nodes):
         parent = rng.randrange(node)
-        graph.add_edge(parent, node)
+        tree_edges.append((parent, node))
+    graph.add_edges_from(tree_edges)
 
     max_edges = n_nodes * (n_nodes - 1) // 2
     n_edges = round(density * max_edges)
@@ -67,11 +74,17 @@ def generate_custom_graph(
     rng.shuffle(candidates)
     graph.add_edges_from(candidates[:n_extra_edges])
 
-    # Generate positions for visualization
+    # Generate positions from the fixed spanning tree. Using the generated
+    # graph itself here would make spring_layout move nodes whenever density
+    # changes, while the tree layout remains visually stable as extra edges
+    # are added.
+    position_graph = nx.Graph()
+    position_graph.add_nodes_from(range(n_nodes))
+    position_graph.add_edges_from(tree_edges)
     layout = nx.spring_layout(
-        graph,
+        position_graph,
         seed=seed,
-        weight=None
+        weight=None,
     )
 
     for node, coordinates in layout.items():

@@ -2,6 +2,9 @@ from itertools import combinations
 import networkx as nx
 import matplotlib.pyplot as plt
 import numpy as np
+from rs_plotting.failure_labels import (
+    failure_axis_data,
+)
 
 def print_longest_shortest_paths(G, n=5):
     results = []
@@ -173,11 +176,23 @@ def plot_experiment_comparison(experiments, metrics, colors=None):
 
     for metric in metrics:
         plt.figure(figsize=(8, 5))
+        comparison_ticks = []
 
         for label, experiment in experiments.items():
             values = np.asarray(experiment.metric_matrices[metric])
-            mean_curve = values.mean(axis=0)
-            failure_percentages = [0] + list(experiment.fail_percent)
+
+            line_x, line_indices, line_labels = failure_axis_data(
+                experiment.fail_percent,
+                getattr(experiment, "fail_scenarios", None),
+                failing_nodes=getattr(experiment, "failing_nodes", False),
+                failing_edges=getattr(experiment, "failing_edges", False),
+                total_nodes=experiment.igraph_graph.vcount(),
+                total_edges=experiment.igraph_graph.ecount(),
+            )
+            comparison_ticks.extend(zip(line_x, line_labels))
+
+            values_for_plot = values[:, line_indices]
+            mean_curve = values_for_plot.mean(axis=0)
 
             plot_options = {
                 "color": colors.get(label),
@@ -185,21 +200,35 @@ def plot_experiment_comparison(experiments, metrics, colors=None):
                 "label": f"{label} — mean: {mean_curve.mean():.4f}",
             }
 
-            if values.shape[0] > 1:
+            if values_for_plot.shape[0] > 1:
                 plt.errorbar(
-                    failure_percentages,
+                    line_x,
                     mean_curve,
-                    yerr=values.std(axis=0),
+                    yerr=values_for_plot.std(axis=0),
                     capsize=5,
                     **plot_options,
                 )
             else:
                 plt.plot(
-                    failure_percentages,
+                    line_x,
                     mean_curve,
                     **plot_options,
                 )
 
+        comparison_ticks.sort(key=lambda item: item[0])
+        comparison_x = []
+        comparison_labels = []
+        for value, label in comparison_ticks:
+            if not comparison_x or abs(value - comparison_x[-1]) > 1e-9:
+                comparison_x.append(value)
+                comparison_labels.append(label)
+        if comparison_x:
+            plt.xticks(
+                comparison_x,
+                comparison_labels,
+                rotation=0,
+                fontsize=8,
+            )
         plt.xlabel("Percentage of failures")
         plt.ylabel(metric)
         plt.title(f"Experiment comparison — {metric}")

@@ -1,9 +1,12 @@
+from .failure_counts import cumulative_failure_batch_sizes
+
+
 def generate_random_edge_fail_scenarios(edge_idx, num_scenarios, fail_percent, R):
     """
     @brief Generate random link (edge) failure scenarios for robustness testing.
 
-    This function creates multiple edge failure scenarios where, in each step,
-    a percentage of the remaining edges are randomly selected and removed.
+    This function creates multiple edge failure scenarios where each step reaches
+    a cumulative percentage of the original edges failed.
 
     @param edge_idx List of edge indices from the input graph.
     @param num_scenarios Number of failure scenarios to generate.
@@ -18,11 +21,7 @@ def generate_random_edge_fail_scenarios(edge_idx, num_scenarios, fail_percent, R
     all_edges = list(edge_idx)  # Convert edge indices to list for manipulation
     N_es = len(all_edges)  # Total number of edges in the graph
 
-    # Compute incremental failure percentages (step sizes)
-    step_sizes = [fail_percent[0]] + [j - i for i, j in zip(fail_percent[:-1], fail_percent[1:])]
-
-    # Convert percentage steps to actual edge counts (minimum of 1 per step)
-    batch_sizes = [max(1, int(N_es * (step / 100))) for step in step_sizes]
+    batch_sizes = cumulative_failure_batch_sizes(N_es, fail_percent)
 
     # Generate multiple random failure scenarios
     for i in range(num_scenarios):

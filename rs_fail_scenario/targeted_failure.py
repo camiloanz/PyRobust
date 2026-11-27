@@ -1,4 +1,5 @@
 from rs_metrics import rs_metric
+from .failure_counts import cumulative_failure_batch_sizes
 
 def generate_targeted_fail_scenario(graph, mode, metric, fail_percentage, graph_weight, graph_capacity):
     """
@@ -35,40 +36,46 @@ def generate_targeted_fail_scenario(graph, mode, metric, fail_percentage, graph_
         capacity=graph_capacity
     )
 
-    # Calculate batch sizes from percentage steps
-    step_sizes = [fail_percentage[0]] + [j - i for i, j in zip(fail_percentage[:-1], fail_percentage[1:])]
-    batch_sizes = [max(1, int(len(vulnerability_rankings) * (step / 100))) for step in step_sizes]
+    batch_sizes = cumulative_failure_batch_sizes(
+        len(vulnerability_rankings),
+        fail_percentage,
+    )
 
     for batch_size in batch_sizes:
         batch = []
 
         if mode == "dynamic":
-            # Recompute after each failure batch
+            # Recompute after every deletion because igraph renumbers the
+            # remaining components after each node/edge is removed.
             for _ in range(batch_size):
                 if vulnerability_rankings:
                     idx = vulnerability_rankings.pop(0)  # Most vulnerable component
 
                     # Remove from graph and track by name (because indices change!)
                     if fail_nodes:
+                        if idx >= active_graph.vcount():
+                            break
                         name_tag = active_graph.vs[idx]["name"]
                         active_graph.delete_vertices(idx)
                     elif fail_edges:
+                        if idx >= active_graph.ecount():
+                            break
                         name_tag = active_graph.es[idx]["name"]
                         active_graph.delete_edges(idx)
 
                     batch.append(name_tag)
 
+                    if active_graph.vcount() or active_graph.ecount():
+                        vulnerability_rankings, fail_nodes, fail_edges = rs_metric.compute_metric(
+                            graph=active_graph,
+                            metric=metric,
+                            mode="targeted",
+                            weight=graph_weight,
+                            capacity=graph_capacity
+                        )
+
             # Append cumulative failures
             failure_scenario.append(failure_scenario[-1] + batch)
-
-            # Recompute vulnerability rankings after graph update
-            vulnerability_rankings, fail_nodes, fail_edges = rs_metric.compute_metric(
-                graph=active_graph,
-                metric=metric,
-                mode="targeted",
-                weight=graph_weight,
-                capacity=graph_capacity
-            )
 
         else:  # Static ranking
             for _ in range(batch_size):

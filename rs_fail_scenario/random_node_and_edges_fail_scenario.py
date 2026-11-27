@@ -1,11 +1,12 @@
 from .random_component_ratio import ratio_weighted_random
+from .failure_counts import cumulative_failure_batch_sizes
 
 def generate_random_node_and_edge_fail_scenarios(node_idx, edge_idx, num_scenarios, fail_percent, ratio, R):
     """
     @brief Generate random node and edge failure scenarios based on a link-per-node failure ratio.
 
     This function creates failure scenarios where both nodes and edges fail progressively.
-    In each failure step, a fixed number of components (nodes and/or edges) are removed
+    In each failure step, a cumulative percentage of the original components is removed
     according to a defined link-per-node ratio. For example, a ratio of 2 means that
     for every failed node, two edges should also fail.
 
@@ -29,11 +30,7 @@ def generate_random_node_and_edge_fail_scenarios(node_idx, edge_idx, num_scenari
     N_es = len(all_edges)
     N = N_vs + N_es  # Total components
 
-    # Calculate incremental failure steps (as percentages)
-    step_sizes = [fail_percent[0]] + [j - i for i, j in zip(fail_percent[:-1], fail_percent[1:])]
-
-    # Convert step percentages into number of total components to fail per step
-    batch_sizes = [max(1, int(N * (step / 100))) for step in step_sizes]
+    batch_sizes = cumulative_failure_batch_sizes(N, fail_percent)
 
     for i in range(num_scenarios):
         failure_scenario = [[]]  # Start with no failed components

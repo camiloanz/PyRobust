@@ -1,10 +1,13 @@
 
+from .failure_counts import cumulative_failure_batch_sizes
+
+
 def generate_random_node_fail_scenarios(node_idx, num_scenarios, fail_percent, R):
     """
     @brief Generate random nodal failure scenarios for robustness testing.
 
-    This function creates multiple node failure scenarios where, in each step,
-    a percentage of the remaining nodes are randomly selected and marked as failed.
+    This function creates multiple node failure scenarios where each step reaches
+    a cumulative percentage of the original nodes failed.
 
     @param node_idx List of node indices from the input graph.
     @param num_scenarios Number of failure scenarios to generate.
@@ -19,12 +22,7 @@ def generate_random_node_fail_scenarios(node_idx, num_scenarios, fail_percent, R
     all_nodes = list(node_idx)  # Convert node indices to list for manipulation
     N_vs = len(all_nodes)  # Total number of nodes in the graph
 
-    # Compute how many nodes should fail at each step (batch sizes)
-    # Step sizes represent incremental failure percentages between each level
-    step_sizes = [fail_percent[0]] + [j - i for i, j in zip(fail_percent[:-1], fail_percent[1:])]
-    
-    # Convert each percentage step into an absolute number of nodes (minimum 1)
-    batch_sizes = [max(1, int(N_vs * (step / 100))) for step in step_sizes]
+    batch_sizes = cumulative_failure_batch_sizes(N_vs, fail_percent)
 
     # Generate multiple random failure scenarios
     for i in range(num_scenarios):

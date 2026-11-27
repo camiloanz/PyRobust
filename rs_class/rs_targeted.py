@@ -1,5 +1,6 @@
 from . import rs
 import numpy as np
+from rs_metrics import rs_metric
 from rs_fail_scenario.targeted_failure import generate_targeted_fail_scenario
 from rs_fail_component.fail_nodes import fail_nodes
 from rs_fail_component.fail_edges import fail_edges
@@ -17,10 +18,12 @@ class TargetedFailureRobustness(rs.RobustnessSurface):
     @note Supports both node-based and edge-based targeted failures.
     """
 
-    def __init__(self, graph, failing_type, metrics, failing_percentage_array, num_scenarios=None,
+    def __init__(self, graph, failing_type, metrics, failing_percentage_array=None, num_scenarios=None,
                  failing_nodes=False, failing_edges=False, edge_ratio=None, metric_weights=None,
                  graph_weights="distance", graph_capacity="capacity", A_dic=None,
-                 multiple_plots=False, reduced_single_plot=False, add_line_plot=False, save_as_csv=False):
+                 multiple_plots=False, reduced_single_plot=False, add_line_plot=False,
+                 save_as_csv=False, number_of_points=10,
+                 max_failure_percentage=90):
         """
         @brief Constructor for TargetedFailureRobustness.
 
@@ -46,7 +49,18 @@ class TargetedFailureRobustness(rs.RobustnessSurface):
         super().__init__(graph, failing_type, metrics, failing_percentage_array, num_scenarios,
                          failing_nodes, failing_edges, edge_ratio, metric_weights,
                          graph_weights, graph_capacity, A_dic, multiple_plots,
-                         reduced_single_plot, add_line_plot, save_as_csv)
+                         reduced_single_plot, add_line_plot, save_as_csv,
+                         number_of_points, max_failure_percentage)
+
+        if self.fail_percent is None:
+            vulnerability_rankings, _, _ = rs_metric.compute_metric(
+                graph=self.igraph_graph,
+                metric=self.targeted_metric,
+                mode="targeted",
+                weight=self.graph_weights,
+                capacity=self.graph_capacity,
+            )
+            self.set_auto_failure_percentages(len(vulnerability_rankings))
 
         # Generate targeted failure scenarios based on the selected metric and mode
         self.fail_scenarios, self.failing_nodes, self.failing_edges = generate_targeted_fail_scenario(
@@ -81,7 +95,21 @@ class TargetedFailureRobustness(rs.RobustnessSurface):
             raise ValueError("Neither 'failing_nodes' nor 'failing_edges' is set to True. At least one must be enabled for the robustness analysis.")
 
         # Generate outputs (including targeted mode/metric info)
-        plot_and_save(self.metric_matrices, self.metrics, self.metric_weights, self.fail_percent,
-                      self.failing_type, self.failing_nodes, self.failing_edges,
-                      multiple_plots, self.line_plot, reduced_single_plot, save_as_csv,
-                      targeted_mode=self.targeted_mode, targeted_metric=self.targeted_metric)
+        plot_and_save(
+            self.metric_matrices,
+            self.metrics,
+            self.metric_weights,
+            self.fail_percent,
+            self.failing_type,
+            self.failing_nodes,
+            self.failing_edges,
+            self.multiple_plots,
+            self.line_plot,
+            self.reduced_single_plot,
+            self.save_as_csv,
+            targeted_mode=self.targeted_mode,
+            targeted_metric=self.targeted_metric,
+            fail_scenarios=self.fail_scenarios,
+            total_nodes=self.igraph_graph.vcount(),
+            total_edges=self.igraph_graph.ecount(),
+        )
