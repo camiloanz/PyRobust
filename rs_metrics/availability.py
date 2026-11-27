@@ -1,5 +1,4 @@
 
-from rs_metrics.availability_evaluation.availability_evaluation import *
 import numpy as np
 import networkx as nx
 
@@ -21,6 +20,11 @@ def calculate_availability(graph, mode, A_dic, num_nodes, **kwargs):
     """
 
     if mode == "rs_value":
+        # The C++ backend is optional and only needed for this metric.
+        from rs_metrics.availability_evaluation.availability_evaluation import (
+            calculate_availability_multithreading_cpp,
+        )
+
         # Convert igraph to NetworkX for compatibility with the availability evaluator
         A = {}
         g_nx = nx.Graph()
